@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get up and running with Ragdoll in 5 minutes. This guide covers installation, basic configuration, and essential operations to demonstrate the powerful document intelligence capabilities.
+Get up and running with Ragdoll's unified text-based RAG system in 5 minutes. This guide covers installation, basic configuration, and essential operations to demonstrate cross-modal search through unified text conversion.
 
 ## Prerequisites
 
@@ -46,12 +46,15 @@ bundle install
 require 'ragdoll'
 
 Ragdoll::Core.configure do |config|
-  # Configure Ruby LLM providers
-  config.ruby_llm_config[:openai][:api_key] = ENV['OPENAI_API_KEY']  # Set your OpenAI API key
+  # Enable unified text-based architecture
+  config.use_unified_content = true
 
-  # Configure models
-  config.embedding_config[:text][:model] = 'openai/text-embedding-3-small'
-  config.embedding_config[:default][:model] = 'openai/gpt-4o-mini'
+  # Configure Ruby LLM providers
+  config.ruby_llm_config[:openai][:api_key] = ENV['OPENAI_API_KEY']
+
+  # Single embedding model for all content types
+  config.embedding_model = 'text-embedding-3-large'
+  config.embedding_provider = :openai
 
   # PostgreSQL database
   config.database_config = {
@@ -62,6 +65,13 @@ Ragdoll::Core.configure do |config|
     host: 'localhost',
     port: 5432,
     auto_migrate: true  # Automatically create schema
+  }
+
+  # Text conversion settings
+  config.text_conversion = {
+    image_detail_level: :comprehensive,
+    audio_transcription_provider: :openai,
+    enable_fallback_descriptions: true
   }
 
   # Basic settings
@@ -394,7 +404,7 @@ end
 
 Now that you have Ragdoll running:
 
-1. **Explore Advanced Features**: Read the [Multi-Modal Architecture](../user-guide/multi-modal.md) guide
+1. **Explore Advanced Features**: Read the [Unified Text RAG](../user-guide/unified-text-rag.md) guide
 2. **Optimize Performance**: Check the [Configuration Guide](../getting-started/configuration.md)
 3. **Scale to Production**: Follow the [Deployment Guide](../deployment/deployment.md)
 4. **Build Applications**: Review the [API Reference](../api-reference/api-client.md)

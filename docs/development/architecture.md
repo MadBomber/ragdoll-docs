@@ -1,6 +1,6 @@
 # Architecture Overview
 
-Ragdoll Core is a **database-oriented RAG (Retrieval-Augmented Generation) framework** built on ActiveRecord with PostgreSQL as the primary data store. The architecture follows a layered service-oriented design with clear separation of concerns, optimized for performance and extensibility.
+Ragdoll Core is a **unified text-based RAG (Retrieval-Augmented Generation) framework** built on ActiveRecord with PostgreSQL as the primary data store. The architecture converts all media types to text representations before vectorization, enabling powerful cross-modal search through a single unified index.
 
 ## System Design and Component Relationships
 
@@ -15,12 +15,14 @@ graph TB
     end
     
     subgraph "Service Layer"
-        DocProc[Document Processor<br/>📄 Multi-format Parsing]
-        DocMgmt[Document Management<br/>🗂️ CRUD Operations]
-        EmbedSvc[Embedding Service<br/>🧠 Vector Generation]
-        SearchEng[Search Engine<br/>🔍 Semantic & Hybrid Search]
+        DocConv[Document Converter<br/>🔄 Media to Text]
+        UnifiedMgmt[Unified Doc Management<br/>📑 Single Pipeline]
+        TextExtract[Text Extraction Service<br/>📄 PDF/DOCX/CSV]
+        ImgToText[Image to Text Service<br/>🖼️ AI Descriptions]
+        AudioToText[Audio to Text Service<br/>🎵 Transcription]
+        EmbedSvc[Embedding Service<br/>🧠 Text Vectors Only]
+        SearchEng[Search Engine<br/>🔍 Cross-Modal Search]
         TextChunk[Text Chunker<br/>✂️ Content Segmentation]
-        TextGen[Text Generation Service<br/>💬 LLM Integration]
         Config[Configuration Manager<br/>⚙️ Settings & Providers]
     end
     
@@ -31,11 +33,9 @@ graph TB
     end
     
     subgraph "Data Layer"
-        DocModel[Document Model<br/>📑 Central Entity]
-        TextContent[Text Content<br/>📝 Text Processing]
-        ImageContent[Image Content<br/>🖼️ Image Analysis]
-        AudioContent[Audio Content<br/>🎵 Audio Processing]
-        EmbedModel[Embedding Model<br/>🎯 Vector Storage]
+        UnifiedDoc[Unified Document<br/>📑 Single Model]
+        UnifiedContent[Unified Content<br/>📝 Text Representation]
+        EmbedModel[Embedding Model<br/>🎯 Text Vectors]
         SearchModel[Search Model<br/>🔍 Query Tracking]
         SearchResultModel[Search Result Model<br/>📊 Analytics]
     end
@@ -53,20 +53,23 @@ graph TB
     end
     
     %% Client Layer Connections
-    Client --> DocProc
-    Client --> DocMgmt
+    Client --> DocConv
+    Client --> UnifiedMgmt
     Client --> SearchEng
     Client --> EmbedSvc
     API --> Client
     Delegation --> Client
     
     %% Service Layer Connections
-    DocProc --> TextChunk
-    DocMgmt --> DocProc
-    DocMgmt --> EmbedJob
+    DocConv --> TextExtract
+    DocConv --> ImgToText
+    DocConv --> AudioToText
+    UnifiedMgmt --> DocConv
+    UnifiedMgmt --> EmbedJob
+    ImgToText --> LLMProviders
+    AudioToText --> LLMProviders
     SearchEng --> EmbedSvc
     EmbedSvc --> LLMProviders
-    TextGen --> LLMProviders
     
     %% Background Processing
     EmbedJob --> EmbedSvc
@@ -76,25 +79,22 @@ graph TB
     ActiveJob --> MetaJob
     
     %% Data Layer Connections
-    DocModel --> TextContent
-    DocModel --> ImageContent
-    DocModel --> AudioContent
-    TextContent --> EmbedModel
-    ImageContent --> EmbedModel
-    AudioContent --> EmbedModel
+    UnifiedDoc --> UnifiedContent
+    UnifiedContent --> EmbedModel
     SearchEng --> SearchModel
     SearchModel --> SearchResultModel
     SearchResultModel --> EmbedModel
     
     %% Infrastructure Connections
-    DocModel --> PostgreSQL
+    UnifiedDoc --> PostgreSQL
+    UnifiedContent --> PostgreSQL
     EmbedModel --> PostgreSQL
     SearchModel --> PostgreSQL
     SearchResultModel --> PostgreSQL
     EmbedModel --> VectorSearch
     SearchModel --> VectorSearch
-    DocModel --> FullText
-    DocProc --> Shrine
+    UnifiedContent --> FullText
+    DocConv --> Shrine
     Shrine --> FileStorage
     VectorSearch --> PostgreSQL
     FullText --> PostgreSQL

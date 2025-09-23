@@ -1,18 +1,18 @@
 # Document Processing
 
-Ragdoll provides comprehensive document processing capabilities that handle multiple file formats, extract content, and generate intelligent metadata using LLM providers. The system uses a multi-modal Single Table Inheritance (STI) architecture to store different content types efficiently.
+Ragdoll provides comprehensive document processing through a unified text-based pipeline that converts all media types—documents, images, audio, and structured data—into searchable text representations. This unified approach enables powerful cross-modal search while simplifying the architecture.
 
-## File Parsing, Metadata Extraction, and Content Analysis
+## Unified Text Processing Pipeline
 
-The document processing pipeline transforms raw files into searchable, embedded content through several stages:
+The document processing pipeline converts all media types to text through intelligent conversion:
 
-- **File Format Detection**: Automatic detection and routing to appropriate parsers
-- **Content Extraction**: Specialized extraction for text, images, and metadata
-- **Duplicate Detection**: Multi-level duplicate prevention using file hash, content hash, and metadata
-- **Multi-Modal STI Storage**: Stores content in specialized models (TextContent, ImageContent, AudioContent)
-- **LLM-Powered Metadata**: AI-generated summaries, keywords, and structured metadata
-- **Vector Embeddings**: Semantic search capabilities through embedding generation
-- **Error Handling**: Robust error recovery and validation at each stage
+- **File Format Detection**: Automatic detection and routing to conversion services
+- **Text Conversion**: Media-specific conversion to comprehensive text representations
+- **Quality Assessment**: Automatic scoring of converted content quality (0.0-1.0)
+- **Unified Storage**: Single content model for all media types (UnifiedContent)
+- **AI-Enhanced Conversion**: Vision models for images, speech-to-text for audio
+- **Single Embedding Model**: One text embedding model for all content types
+- **Cross-Modal Search**: Find any media type through natural language queries
 
 ## Supported File Types
 
@@ -50,6 +50,43 @@ Ragdoll supports a wide range of file formats through specialized parsers:
 - Direct content preservation without modification
 - Supports `.txt`, `.md`, `.markdown` extensions
 
+### Structured Data Documents
+
+**CSV Processing**
+```ruby
+# CSV files are converted to readable text format
+csv_content = "name,age,city\nJohn,30,New York"
+# Becomes: "name: John, age: 30, city: New York"
+```
+- Headers extracted from first row
+- Each row converted to key-value pairs
+- Custom CSV parser handles complex quoting
+- Encoding detection with fallback support
+- Empty cells and rows handled gracefully
+
+**JSON Processing**
+```ruby
+# JSON converted to hierarchical text representation
+json_content = {"user": {"name": "John", "age": 30}}
+# Becomes structured text with proper indentation
+```
+- Nested objects and arrays preserved
+- Long strings truncated intelligently
+- Numeric and boolean values converted
+- Error handling for malformed JSON
+
+**XML Processing**
+- Tags removed, text content extracted
+- Comments and processing instructions stripped
+- Nested structure preserved as text
+- Namespace handling
+
+**YAML Processing**
+- Full YAML to text conversion
+- Preserves document structure
+- Handles complex data types safely
+- Front matter extraction for markdown files
+
 ### Image Documents
 
 **Supported Formats**
@@ -57,27 +94,30 @@ Ragdoll supports a wide range of file formats through specialized parsers:
 .jpg, .jpeg, .png, .gif, .bmp, .webp, .svg, .ico, .tiff, .tif
 ```
 
-**Image Processing (ImageMagick/RMagick)**
-- Automatic dimension extraction (width × height)
-- File size and format metadata
-- AI-powered description generation using vision models
-- Content stored as descriptive text for search indexing
-- Error-resilient processing with fallback descriptions
+**Image to Text Conversion**
+- AI-powered comprehensive descriptions using vision models
+- Multiple detail levels: minimal, standard, comprehensive, analytical
+- GPT-4 Vision, Claude 3 Opus, Gemini Pro Vision support
+- Automatic dimension and format extraction
+- Descriptions optimized for semantic search
+- Fallback descriptions from metadata if AI unavailable
+- Quality scoring for generated descriptions
 
-**Vision AI Integration**
-- Integrated with `Ragdoll::ImageDescriptionService`
-- Configurable vision models (GPT-4 Vision, Claude 3, etc.)
-- Generates contextual descriptions for semantic search
-- Fallback to filename-based descriptions if AI fails
+### Audio Documents
 
-### Audio Documents (Planned)
-
-**Supported Formats (Future)**
+**Supported Formats**
 ```
-.mp3, .wav, .flac, .m4a, .ogg, .aac
+.mp3, .wav, .m4a, .flac, .ogg, .aac, .wma
 ```
 
-**Audio Processing (Planned)**
+**Audio Processing**
+- Speech-to-text transcription via multiple providers
+- OpenAI Whisper API integration
+- Azure Speech Services support
+- Google Cloud Speech-to-Text
+- Local Whisper installation option
+- Language detection and timestamps
+- Transcripts stored as searchable text
 - Speech-to-text transcription using Whisper or similar
 - Audio metadata extraction (duration, bitrate, codec)
 - Transcript storage in AudioContent models

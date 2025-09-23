@@ -1,5 +1,5 @@
 site_name: Ragdoll Documentation
-site_description: "Advanced RAG system with PostgreSQL + pgvector, supporting multi-modal content, semantic search, and LLM integration"
+site_description: "Unified text-based RAG system with PostgreSQL + pgvector, converting all media types to searchable text for powerful cross-modal search"
 site_author: "madbomber"
 site_url: "https://madbomber.github.io/ragdoll-docs/"
 
@@ -155,11 +155,12 @@ nav:
       - Quick Start: getting-started/quick-start.md
       - Configuration: getting-started/configuration.md
   - 📖 User Guide:
+      - Unified Text RAG: user-guide/unified-text-rag.md
       - Document Processing: user-guide/document-processing.md
       - Embedding System: user-guide/embedding-system.md
       - Keywords Search: user-guide/keywords-search.md
       - File Uploads: user-guide/file-uploads.md
-      - Multi-Modal: user-guide/multi-modal.md
+      - Duplicate Detection: user-guide/duplicate-detection.md
       - Search Analytics: user-guide/search-analytics.md
   - 💻 Command Line:
       - CLI Overview: cli/index.md

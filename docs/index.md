@@ -5,7 +5,7 @@ hide:
 
 <div class="hero-banner">
   <h1>🎪 Ragdoll Documentation</h1>
-  <p>Advanced multi-modal document intelligence platform built on ActiveRecord with PostgreSQL + pgvector</p>
+  <p>Unified text-based RAG (Retrieval-Augmented Generation) library built on ActiveRecord with PostgreSQL + pgvector</p>
   <div class="quick-start-buttons">
     <a href="getting-started/quick-start/" class="btn-primary">
       🚀 Quick Start
@@ -21,28 +21,28 @@ hide:
 
 <div class="feature-grid">
   <div class="feature-card">
-    <h3><span class="feature-icon">🎯</span> Multi-Modal First</h3>
-    <p>Designed from the ground up to handle text, image, and audio content as first-class citizens through a sophisticated polymorphic architecture.</p>
+    <h3><span class="feature-icon">🔄</span> Unified Text-Based RAG</h3>
+    <p>All media types—images, audio, documents—are converted to comprehensive text representations, enabling powerful cross-modal search through a single unified index.</p>
   </div>
 
   <div class="feature-card">
     <h3><span class="feature-icon">🏗️</span> Production Ready</h3>
-    <p>Enterprise-grade features including 7 LLM providers, PostgreSQL + pgvector, background processing, and comprehensive error handling.</p>
+    <p>Enterprise-grade features including AI-powered text conversion, PostgreSQL + pgvector, background processing, and comprehensive error handling.</p>
   </div>
 
   <div class="feature-card">
     <h3><span class="feature-icon">⚡</span> Performance Optimized</h3>
-    <p>Hardware-accelerated vector operations, intelligent indexing, and connection pooling for scalable deployments.</p>
+    <p>Single embedding model for all content types, unified search index, and intelligent caching for scalable deployments.</p>
   </div>
 
   <div class="feature-card">
-    <h3><span class="feature-icon">📊</span> Advanced Analytics</h3>
-    <p>Sophisticated ranking algorithms, usage tracking, and performance monitoring with smart search result optimization.</p>
+    <h3><span class="feature-icon">📊</span> Cross-Modal Search</h3>
+    <p>Find images through descriptions, audio through transcripts, and documents through content—all with unified semantic search.</p>
   </div>
 
   <div class="feature-card">
-    <h3><span class="feature-icon">🔧</span> Extensible</h3>
-    <p>Clear patterns for adding new content types, document processors, embedding providers, and search algorithms.</p>
+    <h3><span class="feature-icon">🔧</span> Smart Conversion</h3>
+    <p>AI-powered image descriptions, audio transcription, and intelligent text extraction with quality assessment.</p>
   </div>
 
   <div class="feature-card">
@@ -83,7 +83,7 @@ Ragdoll now includes comprehensive search tracking and analytics capabilities:
 ### Core Architecture
 
 - **[Architecture Overview](development/architecture.md)** - System design and component relationships
-- **[Multi-Modal Support](user-guide/multi-modal.md)** - Text, image, and audio content handling
+- **[Unified Text RAG](user-guide/unified-text-rag.md)** - Cross-modal search through text conversion
 - **[Database Schema](operations/database-schema.md)** - Polymorphic multi-modal database design
 - **[Background Processing](operations/background-processing.md)** - ActiveJob integration and async operations
 
@@ -192,7 +192,7 @@ Ragdoll has many undocumented capabilities. Before requesting a feature, check i
 
 1. [Quick Start Guide](getting-started/quick-start.md) - Basic usage in 5 minutes
 2. [Architecture Overview](development/architecture.md) - Understand the system design
-3. [Multi-Modal Support](user-guide/multi-modal.md) - See what makes us different
+3. [Unified Text RAG](user-guide/unified-text-rag.md) - See what makes us different
 
 **Ready for Production?** Focus on:
 
