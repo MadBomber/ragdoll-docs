@@ -620,6 +620,264 @@ class GenerateEmbeddings < ActiveJob::Base
 end
 ```
 
+## HTM-Enhanced Services
+
+### HybridSearchService
+
+**Responsibility**: Combines vector, full-text, and tag search using Reciprocal Rank Fusion (RRF)
+
+**Implementation**: `/app/services/ragdoll/hybrid_search_service.rb`
+
+```ruby
+class HybridSearchService
+  MAX_HYBRID_LIMIT = 1000
+  RRF_K = 60  # Standard RRF constant
+  CANDIDATE_MULTIPLIER = 3
+
+  def initialize(embedding_service:)
+    @embedding_service = embedding_service
+  end
+
+  # Hybrid search with parallel execution (default)
+  def search(query:, limit: 20, timeframe: nil, tags: nil, filters: {}, parallel: true)
+    # Returns: Array of merged results with RRF scores
+  end
+end
+```
+
+**Usage Examples**:
+```ruby
+# Initialize service
+embedding_service = Ragdoll::EmbeddingService.new
+hybrid_service = Ragdoll::HybridSearchService.new(embedding_service: embedding_service)
+
+# Basic hybrid search
+results = hybrid_service.search(query: "PostgreSQL optimization", limit: 20)
+
+# With filters
+results = hybrid_service.search(
+  query: "machine learning",
+  timeframe: 1.week.ago..Time.current,
+  tags: ["ai:llm"],
+  parallel: true
+)
+
+# Results include RRF scores and source information
+results.each do |r|
+  puts "Score: #{r['rrf_score']}, Sources: #{r['sources'].join(', ')}"
+end
+```
+
+### TagService
+
+**Responsibility**: LLM-based hierarchical tag extraction and validation
+
+**Implementation**: `/app/services/ragdoll/tag_service.rb`
+
+```ruby
+class TagService
+  TAG_FORMAT = /^[a-z0-9\-]+(:[a-z0-9\-]+)*$/
+  DEFAULT_MAX_DEPTH = 4
+
+  class << self
+    # Extract tags from content
+    def extract(content, existing_ontology: [], extractor: nil)
+      # Returns: Array<String> validated tag names
+    end
+
+    # Add tags to document or embedding
+    def add_tags_to_document(document_id, tags, source: 'auto', confidence: 1.0)
+    def add_tags_to_embedding(embedding_id, tags, source: 'auto', confidence: 1.0)
+
+    # Validation
+    def valid_tag?(tag)
+    def validate_and_filter_tags(tags)
+    def parse_hierarchy(tag)
+  end
+end
+```
+
+**Usage Examples**:
+```ruby
+# Extract tags from content
+tags = Ragdoll::TagService.extract("PostgreSQL performance tuning guide")
+# => ["database:postgresql", "performance:optimization"]
+
+# Add tags to document
+Ragdoll::TagService.add_tags_to_document(
+  doc_id,
+  ["database", "tutorial"],
+  source: 'manual',
+  confidence: 1.0
+)
+
+# Validate tag format
+Ragdoll::TagService.valid_tag?("database:postgresql")  # true
+Ragdoll::TagService.valid_tag?("PostgreSQL")            # false
+```
+
+### PropositionService
+
+**Responsibility**: Extracts atomic factual statements from text
+
+**Implementation**: `/app/services/ragdoll/proposition_service.rb`
+
+```ruby
+class PropositionService
+  DEFAULT_MIN_LENGTH = 10
+  DEFAULT_MAX_LENGTH = 1000
+  DEFAULT_MIN_WORDS = 5
+
+  class << self
+    # Extract propositions from text
+    def extract(content, extractor: nil)
+      # Returns: Array<String> atomic factual statements
+    end
+
+    # Extract and store for a document
+    def extract_and_store(document_id, embedding_service: nil)
+      # Returns: Array<Proposition>
+    end
+
+    # Validation
+    def valid_proposition?(proposition)
+    def meta_response?(proposition)
+  end
+end
+```
+
+**Usage Examples**:
+```ruby
+# Extract propositions
+content = "PostgreSQL was released in 1996. It supports JSON data types."
+props = Ragdoll::PropositionService.extract(content)
+# => ["PostgreSQL was released in 1996.", "PostgreSQL supports JSON data types."]
+
+# Extract and store with embeddings
+Ragdoll::PropositionService.extract_and_store(
+  document_id,
+  embedding_service: Ragdoll::EmbeddingService.new
+)
+
+# Search similar propositions
+query_embedding = embedding_service.generate_embedding("When was Postgres released?")
+similar = Ragdoll::Proposition.search_similar(query_embedding, limit: 5)
+```
+
+### Timeframe & TimeframeExtractor
+
+**Responsibility**: Normalizes time expressions and extracts temporal phrases from queries
+
+**Implementation**: `/app/services/ragdoll/timeframe.rb`, `/app/services/ragdoll/timeframe_extractor.rb`
+
+```ruby
+class Timeframe
+  Result = Struct.new(:timeframe, :query, :extracted, keyword_init: true)
+
+  class << self
+    # Normalize various timeframe inputs
+    def normalize(input, query: nil, week_start: :sunday)
+      # Returns: nil, Range, Array<Range>, or Result (for :auto)
+    end
+
+    def valid?(input)
+  end
+end
+
+class TimeframeExtractor
+  FEW = 3  # "few" maps to this number
+
+  class << self
+    # Extract temporal expression from query
+    def extract(query, week_start: :sunday)
+      # Returns: Result with :query, :timeframe, :original_expression
+    end
+
+    def temporal?(query)
+  end
+end
+```
+
+**Usage Examples**:
+```ruby
+# Normalize various inputs
+Ragdoll::Timeframe.normalize(Date.today)          # Range for entire day
+Ragdoll::Timeframe.normalize("last week")         # Range for last week
+Ragdoll::Timeframe.normalize(1.week.ago..Time.now) # Pass through
+
+# Auto-extraction from query
+result = Ragdoll::Timeframe.normalize(:auto, query: "docs from yesterday about API")
+result.query      # "docs about API"
+result.timeframe  # Range for yesterday
+result.extracted  # "yesterday"
+
+# Direct extraction
+result = Ragdoll::TimeframeExtractor.extract("show me last week's reports")
+result.query              # "show me reports"
+result.timeframe          # Range for last week
+result.original_expression # "last week"
+```
+
+### CircuitBreaker
+
+**Responsibility**: Prevents cascading failures when calling external LLM APIs
+
+**Implementation**: `/app/services/ragdoll/circuit_breaker.rb`
+
+```ruby
+class CircuitBreaker
+  DEFAULT_FAILURE_THRESHOLD = 5
+  DEFAULT_RESET_TIMEOUT = 60
+  DEFAULT_HALF_OPEN_MAX_CALLS = 3
+
+  def initialize(name:, failure_threshold: 5, reset_timeout: 60, half_open_max_calls: 3)
+
+  # Execute with circuit breaker protection
+  def call
+    # Yields block, tracks failures, raises CircuitBreakerOpenError if open
+  end
+
+  # State checks
+  def open?
+  def closed?
+  def half_open?
+
+  # Manual control
+  def reset!
+  def stats
+end
+```
+
+**Usage Examples**:
+```ruby
+# Create circuit breaker
+breaker = Ragdoll::CircuitBreaker.new(
+  name: 'embedding_service',
+  failure_threshold: 3,
+  reset_timeout: 30
+)
+
+# Wrap external calls
+result = breaker.call do
+  external_api.make_request(params)
+end
+
+# Handle circuit open
+begin
+  result = breaker.call { api.call }
+rescue Ragdoll::Core::CircuitBreakerOpenError
+  use_fallback_strategy
+end
+
+# Check state
+breaker.stats
+# => { name: 'embedding_service', state: :closed, failure_count: 1, ... }
+
+# Service-specific breakers
+Ragdoll::TagService.circuit_breaker.open?
+Ragdoll::PropositionService.reset_circuit_breaker!
+```
+
 ## Performance Considerations
 
 ### Service Optimization

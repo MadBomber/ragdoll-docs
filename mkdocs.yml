@@ -158,7 +158,11 @@ nav:
       - Unified Text RAG: user-guide/unified-text-rag.md
       - Document Processing: user-guide/document-processing.md
       - Embedding System: user-guide/embedding-system.md
+      - Hybrid Search: user-guide/hybrid-search.md
       - Keywords Search: user-guide/keywords-search.md
+      - Tags System: user-guide/tags-system.md
+      - Timeframe Filtering: user-guide/timeframe-filtering.md
+      - Propositions: user-guide/propositions.md
       - File Uploads: user-guide/file-uploads.md
       - Duplicate Detection: user-guide/duplicate-detection.md
       - Search Analytics: user-guide/search-analytics.md
@@ -184,6 +188,7 @@ nav:
       - API Services: api-reference/api-services.md
   - ⚙️ Development:
       - Architecture: development/architecture.md
+      - Circuit Breaker: development/circuit-breaker.md
       - Contributing: development/contributing.md
       - Development: development/development.md
       - Extending: development/extending.md
